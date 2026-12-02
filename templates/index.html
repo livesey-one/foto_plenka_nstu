@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+  {% if msg %}<div class="alert">✨ {{ msg }}</div>{% endif %}
+
+  {% if items %}
+    {% for item in items %}
+      {% set photo = item.photo %}
+      <article class="card">
+        <div class="card-header">
+          <a href="/profile/{{ photo.author.username }}" class="author-wrap">
+            <div class="avatar">{{ photo.author.username[0] }}</div>
+            <span class="author-name">@{{ photo.author.username }}</span>
+          </a>
+          <span class="date">{{ photo.created_at.strftime('%d.%m.%Y · %H:%M') }}</span>
+        </div>
+
+        <div class="photo-frame">
+          <img src="/static/uploads/{{ photo.filename }}" alt="Фото НГТУ" loading="lazy">
+        </div>
+
+        {% if photo.caption %}
+          <div class="card-body">{{ photo.caption }}</div>
+        {% endif %}
+
+        <div class="vote-bar">
+          <button class="vote-btn {{ 'active-like' if item.user_vote == 1 }}" data-vote="1" onclick="sendVote({{ photo.id }}, 1, this)">
+            <span>👍</span>
+            <span class="count">{{ item.likes }}</span>
+          </button>
+          <button class="vote-btn {{ 'active-dislike' if item.user_vote == -1 }}" data-vote="-1" onclick="sendVote({{ photo.id }}, -1, this)">
+            <span>👎</span>
+            <span class="count">{{ item.dislikes }}</span>
+          </button>
+        </div>
+      </article>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon">🎞️</div>
+      <h3>Пленка пока чиста</h3>
+      <p style="margin-bottom: 20px;">Поделитесь первым кадром из корпусов, общежитий или студенческой жизни НГТУ.</p>
+      <a href="/upload" class="btn" style="width: auto;">Загрузить первый кадр</a>
+    </div>
+  {% endif %}
+{% endblock %}

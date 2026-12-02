@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>Фотопленка НГТУ</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script>
+        const savedTheme = localStorage.getItem("theme") || "light";
+        document.documentElement.setAttribute("data-theme", savedTheme);
+    </script>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="nav-inner">
+            <a href="/" class="brand">
+                <span>фотопленка</span>
+                <span class="brand-badge">нгту</span>
+            </a>
+            <div class="nav-links">
+                {% if user %}
+                <a href="/upload" class="nav-item nav-cta">+ Кадр</a>
+                <a href="/profile/{{ user.username }}" class="nav-item">@{{ user.username }}</a>
+                {% if user.is_admin %}
+                <a href="/admin" class="nav-item">Модерация</a>
+                {% endif %}
+                <a href="/logout" class="nav-item" style="color: var(--muted);">Выйти</a>
+                {% else %}
+                <a href="/login" class="nav-item">Войти</a>
+                <a href="/register" class="nav-item nav-cta">Регистрация</a>
+                {% endif %}
+                <button class="theme-btn" id="themeToggle" title="Сменить тему">☀️</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <script>
+        const themeBtn = document.getElementById("themeToggle");
+        function updateThemeIcon() {
+            const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+            themeBtn.textContent = isDark ? "🌙" : "☀️";
+        }
+        updateThemeIcon();
+
+        themeBtn.addEventListener("click", () => {
+            const root = document.documentElement;
+            const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+            root.setAttribute("data-theme", next);
+            localStorage.setItem("theme", next);
+            updateThemeIcon();
+        });
+
+        async function sendVote(photoId, value, btn) {
+            const token = document.querySelector('meta[name="csrf-token"]').content;
+            const res = await fetch(`/api/vote/${photoId}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-CSRF-Token": token },
+                body: JSON.stringify({ value })
+            });
+            if (res.status === 401) {
+                window.location.href = "/login";
+                return;
+            }
+            if (!res.ok) return;
+            const data = await res.json();
+            const bar = btn.closest(".vote-bar");
+            const likeBtn = bar.querySelector('[data-vote="1"]');
+            const dislikeBtn = bar.querySelector('[data-vote="-1"]');
+
+            likeBtn.querySelector(".count").textContent = data.likes;
+            dislikeBtn.querySelector(".count").textContent = data.dislikes;
+            likeBtn.classList.toggle("active-like", data.user_vote === 1);
+            dislikeBtn.classList.toggle("active-dislike", data.user_vote === -1);
+        }
+    </script>
+</body>
+
+</html>

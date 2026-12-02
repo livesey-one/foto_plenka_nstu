@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h2>Модерация кадров</h2>
+    <span class="badge badge-pending">В очереди: {{ photos|length }}</span>
+</div>
+
+{% if photos %}
+{% for photo in photos %}
+<article class="card">
+    <div class="card-header">
+        <div class="author-wrap">
+            <div class="avatar">{{ photo.author.username[0] }}</div>
+            <span class="author-name">@{{ photo.author.username }}</span>
+        </div>
+        <span class="date">{{ photo.created_at.strftime('%d.%m.%Y · %H:%M') }}</span>
+    </div>
+
+    <div class="photo-frame">
+        <img src="/static/uploads/{{ photo.filename }}" alt="На модерации">
+    </div>
+
+    {% if photo.caption %}
+    <div class="card-body">{{ photo.caption }}</div>
+    {% endif %}
+
+    <div class="actions">
+        <form method="post" action="/admin/approve/{{ photo.id }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn">✓ Одобрить</button>
+        </form>
+        <form method="post" action="/admin/reject/{{ photo.id }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn btn-danger">✕ Отклонить</button>
+        </form>
+    </div>
+</article>
+{% endfor %}
+{% else %}
+<div class="empty-state">
+    <div class="empty-state-icon">✅</div>
+    <h3>Очередь пуста</h3>
+    <p>Все загруженные студентами фотографии уже проверены.</p>
+</div>
+{% endif %}
+{% endblock %}

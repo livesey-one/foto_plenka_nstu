@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form-box">
+    <h2>{{ "С возвращением" if mode == "login" else "Присоединиться" }}</h2>
+    <p class="form-subtitle">
+        {{ "Войдите в свой аккаунт Фотопленки НГТУ" if mode == "login" else "Создайте аккаунт, чтобы делиться кадрами и
+        оценивать фото" }}
+    </p>
+
+    {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+
+    <form method="post" action="{{ '/login' if mode == 'login' else '/register' }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <label class="field-label">Логин</label>
+        <input type="text" name="username" placeholder="ivan_ivanov" required>
+
+        <label class="field-label">Пароль</label>
+        <input type="password" name="password" placeholder="••••••••" required>
+
+        <button type="submit" class="btn">{{ "Войти" if mode == "login" else "Создать аккаунт" }}</button>
+    </form>
+
+    <p style="margin-top: 18px; text-align: center; font-size: 0.9rem; color: var(--muted);">
+        {% if mode == "login" %}
+        Еще нет аккаунта? <a href="/register"
+            style="color: var(--accent); font-weight: 600; text-decoration: none;">Зарегистрироваться</a>
+        {% else %}
+        Уже зарегистрированы? <a href="/login"
+            style="color: var(--accent); font-weight: 600; text-decoration: none;">Войти</a>
+        {% endif %}
+    </p>
+</div>
+{% endblock %}

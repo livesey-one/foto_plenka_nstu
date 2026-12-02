@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form-box">
+    <h2>Новый кадр</h2>
+    <p class="form-subtitle">Фото автоматически сожмется и очистится от геометок перед публикацией.</p>
+
+    {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+
+    <form method="post" action="/upload" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <div class="dropzone" id="dropzone">
+            <input type="file" name="file" id="fileInput" accept="image/*" required>
+            <div class="dropzone-icon">🖼️</div>
+            <div class="dropzone-text">Нажмите или перетащите фото сюда</div>
+            <div class="dropzone-hint">JPG, PNG или WEBP до 5 МБ</div>
+        </div>
+
+        <img id="previewImg" alt="Предпросмотр">
+
+        <label class="field-label" for="caption">Подпись к кадру</label>
+        <textarea id="caption" name="caption" rows="3" maxlength="300"
+            placeholder="Например: Закат у 1-го корпуса после 4-й пары..."></textarea>
+
+        <button type="submit" class="btn">Отправить на модерацию</button>
+    </form>
+</div>
+
+<script>
+    const fileInput = document.getElementById("fileInput");
+    const previewImg = document.getElementById("previewImg");
+    const dropzone = document.getElementById("dropzone");
+
+    fileInput.addEventListener("change", () => {
+        const file = fileInput.files[0];
+        if (file) {
+            previewImg.src = URL.createObjectURL(file);
+            previewImg.style.display = "block";
+        }
+    });
+
+    ["dragover", "dragleave", "drop"].forEach(evt => {
+        dropzone.addEventListener(evt, e => {
+            if (evt === "dragover") dropzone.classList.add("dragover");
+            else dropzone.classList.remove("dragover");
+        });
+    });
+</script>
+{% endblock %}

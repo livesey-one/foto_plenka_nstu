@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="profile-header">
+    <div class="profile-info">
+        <div class="avatar avatar-lg">{{ target.username[0] }}</div>
+        <div>
+            <h2>@{{ target.username }}</h2>
+            <div class="profile-stats">
+                <span>Кадров: <strong>{{ items|length }}</strong></span>
+                <span>Лайков: <strong>{{ total_likes }}</strong></span>
+            </div>
+        </div>
+    </div>
+    {% if user and user.id == target.id %}
+    <a href="/upload" class="btn" style="width: auto;">+ Новый кадр</a>
+    {% endif %}
+</div>
+
+{% if items %}
+{% for item in items %}
+{% set photo = item.photo %}
+<article class="card">
+    <div class="card-header">
+        <span class="date">{{ photo.created_at.strftime('%d.%m.%Y · %H:%M') }}</span>
+        {% if is_owner_or_admin %}
+        {% if photo.status == 'pending' %}
+        <span class="badge badge-pending">⏳ На модерации</span>
+        {% else %}
+        <span class="badge badge-approved">✓ В ленте</span>
+        {% endif %}
+        {% endif %}
+    </div>
+
+    <div class="photo-frame">
+        <img src="/static/uploads/{{ photo.filename }}" alt="Фото НГТУ" loading="lazy">
+    </div>
+
+    {% if photo.caption %}
+    <div class="card-body">{{ photo.caption }}</div>
+    {% endif %}
+
+    {% if photo.status == 'approved' %}
+    <div class="vote-bar">
+        <button class="vote-btn {{ 'active-like' if item.user_vote == 1 }}" data-vote="1"
+            onclick="sendVote({{ photo.id }}, 1, this)">
+            <span>👍</span>
+            <span class="count">{{ item.likes }}</span>
+        </button>
+        <button class="vote-btn {{ 'active-dislike' if item.user_vote == -1 }}" data-vote="-1"
+            onclick="sendVote({{ photo.id }}, -1, this)">
+            <span>👎</span>
+            <span class="count">{{ item.dislikes }}</span>
+        </button>
+    </div>
+    {% endif %}
+</article>
+{% endfor %}
+{% else %}
+<div class="empty-state">
+    <div class="empty-state-icon">📷</div>
+    <h3>Нет загруженных кадров</h3>
+    <p>Здесь появятся фотографии пользователя.</p>
+</div>
+{% endif %}
+{% endblock %}

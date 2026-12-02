@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+aiosqlite
+jinja2
+python-multipart
+aiofiles
+itsdangerous
+pillow
