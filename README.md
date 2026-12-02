@@ -1,0 +1,1 @@
+# foto_plenka_nstu
