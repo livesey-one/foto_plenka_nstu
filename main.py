@@ -8,7 +8,6 @@ import asyncio
 from pathlib import Path
 from contextlib import asynccontextmanager
 
-from PIL import Image, ImageOps
 from fastapi import FastAPI, Request, Depends, Form, UploadFile, File, HTTPException
 from fastapi.responses import RedirectResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -17,7 +16,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
-
+from PIL import Image, ImageOps
 from database import engine, Base, get_db, AsyncSessionLocal, User, Photo, Vote
 
 UPLOAD_DIR = Path("static/uploads")
